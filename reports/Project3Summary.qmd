@@ -1,0 +1,96 @@
+---
+title: "Project 3: Summary Results"
+author: "Dhatrisri Tummala"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Project Overview
+
+This project analyzes customer purchasing behavior using the Dunnhumby Complete Journey Dataset. The objective was to identify distance customer segments, estimate the likelihood of customers returning, and recommend an effective allocation of a \$1,000,000 marketing budget.
+
+Customer behavior and demographic variables were made using the transaction data from January 2017-September 2017. Logistic regression was then used to estimate customer retention probabilities using the October 2017-December 2017 period as the outcome.
+
+## Data and Methodology
+
+The project uses three datasets:
+
+- **Transactions:** 1,469,307 records - containing household IDs, basket IDs, product IDs, quantities, sale values, discounts, and transaction dates.
+
+- **Demographics:** 801 records - containing age, income, home ownership, marital status, and household characteristics.
+
+- **Products:** 92,331 records - containing departments, brands, categories, and product types.
+
+Customer purchasing behavior was summarized using:
+
+- Recency
+
+- Purchase frequency
+
+- Total monetary spending
+
+- Average basket value
+
+- Product diversity
+
+- Number of product categories purchased
+
+- Household size
+
+Principle Component Analysis (PCA) was used to reduce the dimensional behavioral variables. Three principle explained approximately **90.49%** of the total variance.
+
+K-means clustering was then used to identify four customer segments. Logistic regression models were developed to predict whether a household returned during the final three months of 2017.
+
+**Interpretation:** The highest silhouette score occurs at k=2. However at k=4, it has a slightly lower score and may still be useful if you wanted more detailed customer segments.
+
+## Key Findings
+
+- Customer dataset: 2,446 households
+
+- 2,304 households (94.2%) made purchases during October to December, while 142 households (5.8%) did not.
+
+- PCA retained 90.49% of variance
+
+- Four customer clusters were created, with cluster sizes ranging from 219 to 1,171 households
+
+- PCA-based Logistic Regression ROC-AUC: 0.927
+
+- Model (original variables and customer clusters) ROC-AUC: 0.780
+
+## Marketing Strategy
+
+A proposed \$1 million marketing budget was divided among the four customer clusters
+
+| Customer Cluster | Proposed Allocation | Budget Share |
+|------------------|---------------------|--------------|
+| Cluster 1        | \$200,000           | 20%          |
+| Cluster 2        | \$350,00            | 35%          |
+| Cluster 3        | \$300,000           | 30%          |
+| Cluster 4        | \$150,000           | 15%          |
+| Total            | \$1,000,000         | 100%         |
+
+These allocations represent a proposed strategy and should be further evaluated based on the customer-level predictions and the estimated campaign costs and returns.
+
+## Conclusion
+
+The project demonstrates how transaction data, customer segmentation, reduction, and predictive modeling can be combined to support data-driven marketing decisions. PCA-based modeling showed a promising predictive performance, while the original-variable model highlighted the challenges of predicting retention in a highly imbalanced dataset.
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).

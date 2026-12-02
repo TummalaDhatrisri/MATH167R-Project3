@@ -1,0 +1,283 @@
+---
+title: "Project 3: Customer Segmentation and Retention Prediction Analysis"
+author: "Dhatrisri Tummala"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## 1. Introduction
+
+The purpose of this project is to analyze household purchasing behavior and identify patterns that may help a business understand customer retention. By examining transaction history, household demographics, and purchasing characteristics. The project uses statistical techniques and machine learning methods to segment customers and predict whether they will continue purchasing.
+
+The analysis follows three main stages:
+
+1.  Customer behavior analysis and segmentation.
+2.  Retention prediction using logistic regression.
+3.  Development of a proposed marketing budget allocation.
+
+## 2. Dataset Overview and Preparation
+
+The analysis uses the Dunnhumby Complete Journey dataset, wich contains transaction records, households demographics, and product information.
+
+| Dataset      | Number of Rows | Number of Columns |
+|--------------|----------------|-------------------|
+| Transactions | 1,469,307      | 11                |
+| Demographics | 801            | 8                 |
+| Products     | 92,331         | 7                 |
+
+### Time Periods
+
+The transaction data was divided into two periods:
+
+- Feature period: January 2017-September 2017
+
+- Holdout period: October 2017-December 2017
+
+The feature period was used to calculate customer purchasing characteristics. The holdout period was used to determine whether each household returned to make purchases.
+
+The resulting transaction counts were:
+
+| Period            | Transaction Records |
+|-------------------|---------------------|
+| January-September | 1,095,181           |
+| October-December  | 373,592             |
+
+Customer-Level Features
+
+Transaction records were grouped by household to create customer-level variables,
+
+- **Recency:** Number of days between September 30, 2017, and the household's most recent transaction during the feature period.
+
+- **Frequency:** Number of distinct baskets purchased during the feature period.
+
+- **Monetary:** Total sales value across the household's transactions.
+
+- **Average Basket Value:** Average spending per distinct basket.
+
+- **Product Diversity:** Number of distinct products purchased.
+
+- **Category Count:** Number of distinct product categories purchased.
+
+- **Family Size:** Household size extracted from the demographic data.
+
+### Retention Outcome
+
+A binary retention variable was created using the holdout period:
+
+- 1: The household made at least one purchase between October and December 2017.
+
+- 0: The household did not make a purchase during that period.
+
+The final customer dataset contained 2,446 households.
+
+| Retention Status | Households | Percentage |
+|------------------|------------|------------|
+| Retained         | 2,304      | 94.2%      |
+| Not Retained     | 142        | 5.8%       |
+| Total            | 2,446      | 100%       |
+
+## 3. Principal Component Analysis
+
+PCA was applied to the behavioral variables to reduce dimensional and identify the major patterns in customer purchasing behavior.
+
+Before performing PCA:
+
+- Missing numeric values where replaced with their respective medians.
+
+- Variables with no variation were removed
+
+- Highly skewed purchasing variables were transformed using log1p().
+
+### Explained Variance
+
+The PCA results are below:
+
+| Component | Proportion of Variance | Cumulative Variance |
+|-----------|------------------------|---------------------|
+| PC1       | 61.65%                 | 61.65%              |
+| PC2       | 15.58%                 | 77.22%              |
+| PC3       | 13.29%                 | 90.49%              |
+| PC4       | 7.73%                  | 98.21%              |
+| PC5       | 1.54%                  | 99.75%              |
+
+### Interpretation of Components
+
+**PC1: Overall Purchasing Activity**
+
+PC1 had relatively large negative loadings for monetary spending, product diversity, category count, and frequency. However, recency had a positive loading.
+
+This component distinguishes households with stronger purchasing activity from households with weaker purchasing activity. The negative direction is simply the mathematical orientation of the component.
+
+**PC2: Average Basket Value and Household Size**
+
+PC2 had strong negative loadings for average basket value and family size, with frequency contributing positively.
+
+This component captures differences involving household size and spending per basket.
+
+**PC3: Household Size and Purchasing Behavior**
+
+PC3 had a strong positive loading for family size and a negative loading for average basket value.
+
+This component helps distinguish households with different household sizes and basket-spending patterns.
+
+## 4. Customer Segmentation Using K-Means
+
+K-Means clustering was performed using the first three PCA scores.
+
+The elbow method and average silhouette scores were examined to evaluate possible cluster counts.
+
+### Figure 1
+
+![](http://127.0.0.1:47284/graphics/aeee6ff3-e7d7-4e93-8e72-3f2e9bbf552c.png)
+
+**Interpretation:** The Elbow Method was used to determine the optimal number of clusters for the K-Means clustering model. The graph shows a significant decrease in the WSS while the number of clusters increases from 1-4. After 4, the rate of improvement slows down. This is why 4 clusters were selected
+
+### Figure 2
+
+![](http://127.0.0.1:47284/graphics/5f79d40a-c627-47ec-9c87-43d621720987.png)
+
+**Interpretation:** This graph shows how the customers are distributed across the four clusters. Each cluster is a different color. Cluster 1 (red) is concentrated around the center, while Cluster 4 (purple) is on the right side. Cluster 2 (green) and Cluster 3 (blue) are both concentrated on the left side. This suggest that some customer groups are more distinguishable than others.
+
+### Cluster Sizes and Behavioral Characteristics
+
+| Cluster | Customers | Percentage | Median Recency |
+|---------|-----------|------------|----------------|
+| 1       | 809       | 33.1%      | 12 days        |
+| 2       | 1,171     | 47.9%      | 3 days         |
+| 3       | 219       | 8.95%      | 2 days         |
+| 4       | 247       | 10.1%      | 70 days        |
+
+Conclusions based on these results
+
+- Cluster 1: A larger group of households with moderate purchasing activity.
+
+- Cluster 2: The largest group, with relatively recent and frequent purchasing behavior.
+
+- Cluster 3: A smaller group with very recent and frequent purchasing behavior.
+
+- Cluster 4: A group with considerably less recent and less frequent purchasing activity.
+
+These are just behavioral descriptions, not proven customer-value categories. The other variables (monetary spending, average basket value, product diversity, category count, and retention rates) should be examined before assigning final marketing labels.
+
+## 5. Logistic Regression and Retention Prediction
+
+Three logistic regression approaches were evaluated. The customer dataset was split into training and testing sets using an 80/20 split.
+
+### Model 1: Original Customer Variables
+
+The first logistic regression used:
+
+- Recency
+
+- Log frequency
+
+- Log monetary value
+
+- Average basket value
+
+- Log product diversity
+
+- Log category count
+
+- Family size
+
+- Age
+
+- Income
+
+- Home ownership
+
+- Marital status
+
+The model produced an ROC-AUC of 0.545.
+
+This suggests a separation or numerical estimation problem. The coefficients and odd ratios from this model should not be interpreted as reliable estimates.
+
+### Model 2: PCA-Based Variables
+
+The second logistic regression used the first three PCA components along with demographic variables:
+
+- PCA1, PCA2, PCA3
+
+- Age
+
+- Income
+
+- Home ownership
+
+- Marital status
+
+The model achieved an ROC-AUC of approximately 0.927. This is the highest AUC among the three models evaluated.
+
+This suggest that the PCA-based feature representation provided stronger separation between retained and non-retained households on the test set.
+
+However this result should be treated as preliminary, meaning that it should be reevaluated with PCA fitted only on training data and then applied to testing data.
+
+### Model 3: Original Variables and Customer Clusters
+
+The third logistic regression included the original customer variables and the assigned cluster.
+
+It achieved an ROC-AUC of approximately 0.78.
+
+There were some warnings. The AUC can be reported as the result produced by the current run, but the model should be corrected and refit before predictions are used for marketing decisions.
+
+## 6. Marketing Budget Allocation
+
+The project proposed allocating \$1 million marketing budget across the four customer clusters.
+
+| Cluster | Allocation  | Percentage |
+|---------|-------------|------------|
+| 1       | \$200,000   | 20%        |
+| 2       | \$350,000   | 35%        |
+| 3       | \$300,000   | 30%        |
+| 4       | \$150,000   | 15%        |
+| Total   | \$1,000,000 | 100%       |
+
+The proposed allocation gives the largest share to Cluster 2, followed by Cluster 3, Cluster 1, and Cluster 4.
+
+The intended next step is to connect these segments to a marketing strategy. For example, the cluster could be evaluated for different campaign goals, such as maintaining engagement among frequent purchasers or encouraging less-active households to return.
+
+However the current allocation is proposed distribution rather than an optimization result. The available output does not establish that these amounts maximize retention or marketing return on investment.
+
+## 7. Limitations and Improvements
+
+There are several things that should be considered before drawing a final conclusion.
+
+1.  Class Imbalance
+
+    Only 5.8% of the households were classified as non-retained. Future modeling should examine class-sensitive metrics, such as precision, recall, specificity, PR-AUC, and balanced accuracy.
+
+2.  Logistic Regression Separation
+
+    The original-variable model generated extreme coefficients and fitted probabilities. The model should be simplified or regularized, and the cause of separation should be investigated.
+
+3.  PCA Pre-Processing
+
+    PCA was performed before splitting the data. To avoid information leakage from the test set, PCA should be fitted on training data only.
+
+4.  Duplicate PCA Columns
+
+    PCA scores were added to the dataset more than once, producing duplicate column names. The dataset should be cleaned so each PCA component appears only once.
+
+5.  Cluster Selection
+
+    The two-cluster solution had the highest silhouette score. The four-cluster solution should be retained only if its additional segments provide useful business distinctions.
+
+6.  Marketing Allocation
+
+    The proposed budget should be supported by customer-level campaign response estimates, expected campaign costs, and projected incremental returns.
+
+## 8. Conclusion
+
+The analysis demonstrates how customer transaction history can be used to construct behavioral features, identify customer segments, and develop retention prediction models.
+
+The PCA reduced the behavioral feature set while retaining approximately 90.49% of the variance. K-means identified four groups with different purchasing patterns, including a large group of the frequent purchasers and a smaller group with less recent activity.
+
+Among the three logistic regression approaches, the PCA-based model achieved the strongest observed test AUC of 0.927. However, pre-processing leakage and model stability still need to be addressed before treating this result as a validated performance estimate.
