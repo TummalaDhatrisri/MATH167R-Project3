@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Dhatrisri Tummala">
+
+<title>Project 3: Customer Segmentation and Retention Prediction Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="Project3Analysis_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Project3Analysis_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Project3Analysis_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Project3Analysis_files/libs/quarto-html/popper.min.js"></script>
+<script src="Project3Analysis_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Project3Analysis_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Project3Analysis_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Project3Analysis_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Project3Analysis_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Project3Analysis_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Project3Analysis_files/libs/bootstrap/bootstrap-8ffd5f67044e5306d9846f29df41dda5.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">1. Introduction</a></li>
+  <li><a href="#dataset-overview-and-preparation" id="toc-dataset-overview-and-preparation" class="nav-link" data-scroll-target="#dataset-overview-and-preparation">2. Dataset Overview and Preparation</a>
+  <ul class="collapse">
+  <li><a href="#time-periods" id="toc-time-periods" class="nav-link" data-scroll-target="#time-periods">Time Periods</a></li>
+  <li><a href="#retention-outcome" id="toc-retention-outcome" class="nav-link" data-scroll-target="#retention-outcome">Retention Outcome</a></li>
+  </ul></li>
+  <li><a href="#principal-component-analysis" id="toc-principal-component-analysis" class="nav-link" data-scroll-target="#principal-component-analysis">3. Principal Component Analysis</a>
+  <ul class="collapse">
+  <li><a href="#explained-variance" id="toc-explained-variance" class="nav-link" data-scroll-target="#explained-variance">Explained Variance</a></li>
+  <li><a href="#interpretation-of-components" id="toc-interpretation-of-components" class="nav-link" data-scroll-target="#interpretation-of-components">Interpretation of Components</a></li>
+  </ul></li>
+  <li><a href="#customer-segmentation-using-k-means" id="toc-customer-segmentation-using-k-means" class="nav-link" data-scroll-target="#customer-segmentation-using-k-means">4. Customer Segmentation Using K-Means</a>
+  <ul class="collapse">
+  <li><a href="#figure-1" id="toc-figure-1" class="nav-link" data-scroll-target="#figure-1">Figure 1</a></li>
+  <li><a href="#figure-2" id="toc-figure-2" class="nav-link" data-scroll-target="#figure-2">Figure 2</a></li>
+  <li><a href="#cluster-sizes-and-behavioral-characteristics" id="toc-cluster-sizes-and-behavioral-characteristics" class="nav-link" data-scroll-target="#cluster-sizes-and-behavioral-characteristics">Cluster Sizes and Behavioral Characteristics</a></li>
+  </ul></li>
+  <li><a href="#logistic-regression-and-retention-prediction" id="toc-logistic-regression-and-retention-prediction" class="nav-link" data-scroll-target="#logistic-regression-and-retention-prediction">5. Logistic Regression and Retention Prediction</a>
+  <ul class="collapse">
+  <li><a href="#model-1-original-customer-variables" id="toc-model-1-original-customer-variables" class="nav-link" data-scroll-target="#model-1-original-customer-variables">Model 1: Original Customer Variables</a></li>
+  <li><a href="#model-2-pca-based-variables" id="toc-model-2-pca-based-variables" class="nav-link" data-scroll-target="#model-2-pca-based-variables">Model 2: PCA-Based Variables</a></li>
+  <li><a href="#model-3-original-variables-and-customer-clusters" id="toc-model-3-original-variables-and-customer-clusters" class="nav-link" data-scroll-target="#model-3-original-variables-and-customer-clusters">Model 3: Original Variables and Customer Clusters</a></li>
+  </ul></li>
+  <li><a href="#marketing-budget-allocation" id="toc-marketing-budget-allocation" class="nav-link" data-scroll-target="#marketing-budget-allocation">6. Marketing Budget Allocation</a></li>
+  <li><a href="#limitations-and-improvements" id="toc-limitations-and-improvements" class="nav-link" data-scroll-target="#limitations-and-improvements">7. Limitations and Improvements</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">8. Conclusion</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Project 3: Customer Segmentation and Retention Prediction Analysis</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Dhatrisri Tummala </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">1. Introduction</h2>
+<p>The purpose of this project is to analyze household purchasing behavior and identify patterns that may help a business understand customer retention. By examining transaction history, household demographics, and purchasing characteristics. The project uses statistical techniques and machine learning methods to segment customers and predict whether they will continue purchasing.</p>
+<p>The analysis follows three main stages:</p>
+<ol type="1">
+<li>Customer behavior analysis and segmentation.</li>
+<li>Retention prediction using logistic regression.</li>
+<li>Development of a proposed marketing budget allocation.</li>
+</ol>
+</section>
+<section id="dataset-overview-and-preparation" class="level2">
+<h2 class="anchored" data-anchor-id="dataset-overview-and-preparation">2. Dataset Overview and Preparation</h2>
+<p>The analysis uses the Dunnhumby Complete Journey dataset, wich contains transaction records, households demographics, and product information.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>Number of Rows</th>
+<th>Number of Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Transactions</td>
+<td>1,469,307</td>
+<td>11</td>
+</tr>
+<tr class="even">
+<td>Demographics</td>
+<td>801</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>Products</td>
+<td>92,331</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<section id="time-periods" class="level3">
+<h3 class="anchored" data-anchor-id="time-periods">Time Periods</h3>
+<p>The transaction data was divided into two periods:</p>
+<ul>
+<li><p>Feature period: January 2017-September 2017</p></li>
+<li><p>Holdout period: October 2017-December 2017</p></li>
+</ul>
+<p>The feature period was used to calculate customer purchasing characteristics. The holdout period was used to determine whether each household returned to make purchases.</p>
+<p>The resulting transaction counts were:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Period</th>
+<th>Transaction Records</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>January-September</td>
+<td>1,095,181</td>
+</tr>
+<tr class="even">
+<td>October-December</td>
+<td>373,592</td>
+</tr>
+</tbody>
+</table>
+<p>Customer-Level Features</p>
+<p>Transaction records were grouped by household to create customer-level variables,</p>
+<ul>
+<li><p><strong>Recency:</strong> Number of days between September 30, 2017, and the household’s most recent transaction during the feature period.</p></li>
+<li><p><strong>Frequency:</strong> Number of distinct baskets purchased during the feature period.</p></li>
+<li><p><strong>Monetary:</strong> Total sales value across the household’s transactions.</p></li>
+<li><p><strong>Average Basket Value:</strong> Average spending per distinct basket.</p></li>
+<li><p><strong>Product Diversity:</strong> Number of distinct products purchased.</p></li>
+<li><p><strong>Category Count:</strong> Number of distinct product categories purchased.</p></li>
+<li><p><strong>Family Size:</strong> Household size extracted from the demographic data.</p></li>
+</ul>
+</section>
+<section id="retention-outcome" class="level3">
+<h3 class="anchored" data-anchor-id="retention-outcome">Retention Outcome</h3>
+<p>A binary retention variable was created using the holdout period:</p>
+<ul>
+<li><p>1: The household made at least one purchase between October and December 2017.</p></li>
+<li><p>0: The household did not make a purchase during that period.</p></li>
+</ul>
+<p>The final customer dataset contained 2,446 households.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Retention Status</th>
+<th>Households</th>
+<th>Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Retained</td>
+<td>2,304</td>
+<td>94.2%</td>
+</tr>
+<tr class="even">
+<td>Not Retained</td>
+<td>142</td>
+<td>5.8%</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td>2,446</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="principal-component-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="principal-component-analysis">3. Principal Component Analysis</h2>
+<p>PCA was applied to the behavioral variables to reduce dimensional and identify the major patterns in customer purchasing behavior.</p>
+<p>Before performing PCA:</p>
+<ul>
+<li><p>Missing numeric values where replaced with their respective medians.</p></li>
+<li><p>Variables with no variation were removed</p></li>
+<li><p>Highly skewed purchasing variables were transformed using log1p().</p></li>
+</ul>
+<section id="explained-variance" class="level3">
+<h3 class="anchored" data-anchor-id="explained-variance">Explained Variance</h3>
+<p>The PCA results are below:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Proportion of Variance</th>
+<th>Cumulative Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PC1</td>
+<td>61.65%</td>
+<td>61.65%</td>
+</tr>
+<tr class="even">
+<td>PC2</td>
+<td>15.58%</td>
+<td>77.22%</td>
+</tr>
+<tr class="odd">
+<td>PC3</td>
+<td>13.29%</td>
+<td>90.49%</td>
+</tr>
+<tr class="even">
+<td>PC4</td>
+<td>7.73%</td>
+<td>98.21%</td>
+</tr>
+<tr class="odd">
+<td>PC5</td>
+<td>1.54%</td>
+<td>99.75%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="interpretation-of-components" class="level3">
+<h3 class="anchored" data-anchor-id="interpretation-of-components">Interpretation of Components</h3>
+<p><strong>PC1: Overall Purchasing Activity</strong></p>
+<p>PC1 had relatively large negative loadings for monetary spending, product diversity, category count, and frequency. However, recency had a positive loading.</p>
+<p>This component distinguishes households with stronger purchasing activity from households with weaker purchasing activity. The negative direction is simply the mathematical orientation of the component.</p>
+<p><strong>PC2: Average Basket Value and Household Size</strong></p>
+<p>PC2 had strong negative loadings for average basket value and family size, with frequency contributing positively.</p>
+<p>This component captures differences involving household size and spending per basket.</p>
+<p><strong>PC3: Household Size and Purchasing Behavior</strong></p>
+<p>PC3 had a strong positive loading for family size and a negative loading for average basket value.</p>
+<p>This component helps distinguish households with different household sizes and basket-spending patterns.</p>
+</section>
+</section>
+<section id="customer-segmentation-using-k-means" class="level2">
+<h2 class="anchored" data-anchor-id="customer-segmentation-using-k-means">4. Customer Segmentation Using K-Means</h2>
+<p>K-Means clustering was performed using the first three PCA scores.</p>
+<p>The elbow method and average silhouette scores were examined to evaluate possible cluster counts.</p>
+<section id="figure-1" class="level3">
+<h3 class="anchored" data-anchor-id="figure-1">Figure 1</h3>
+<p><img src="http://127.0.0.1:47284/graphics/aeee6ff3-e7d7-4e93-8e72-3f2e9bbf552c.png" class="img-fluid"></p>
+<p><strong>Interpretation:</strong> The Elbow Method was used to determine the optimal number of clusters for the K-Means clustering model. The graph shows a significant decrease in the WSS while the number of clusters increases from 1-4. After 4, the rate of improvement slows down. This is why 4 clusters were selected</p>
+</section>
+<section id="figure-2" class="level3">
+<h3 class="anchored" data-anchor-id="figure-2">Figure 2</h3>
+<p><img src="http://127.0.0.1:47284/graphics/5f79d40a-c627-47ec-9c87-43d621720987.png" class="img-fluid"></p>
+<p><strong>Interpretation:</strong> This graph shows how the customers are distributed across the four clusters. Each cluster is a different color. Cluster 1 (red) is concentrated around the center, while Cluster 4 (purple) is on the right side. Cluster 2 (green) and Cluster 3 (blue) are both concentrated on the left side. This suggest that some customer groups are more distinguishable than others.</p>
+</section>
+<section id="cluster-sizes-and-behavioral-characteristics" class="level3">
+<h3 class="anchored" data-anchor-id="cluster-sizes-and-behavioral-characteristics">Cluster Sizes and Behavioral Characteristics</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Cluster</th>
+<th>Customers</th>
+<th>Percentage</th>
+<th>Median Recency</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>809</td>
+<td>33.1%</td>
+<td>12 days</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>1,171</td>
+<td>47.9%</td>
+<td>3 days</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>219</td>
+<td>8.95%</td>
+<td>2 days</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>247</td>
+<td>10.1%</td>
+<td>70 days</td>
+</tr>
+</tbody>
+</table>
+<p>Conclusions based on these results</p>
+<ul>
+<li><p>Cluster 1: A larger group of households with moderate purchasing activity.</p></li>
+<li><p>Cluster 2: The largest group, with relatively recent and frequent purchasing behavior.</p></li>
+<li><p>Cluster 3: A smaller group with very recent and frequent purchasing behavior.</p></li>
+<li><p>Cluster 4: A group with considerably less recent and less frequent purchasing activity.</p></li>
+</ul>
+<p>These are just behavioral descriptions, not proven customer-value categories. The other variables (monetary spending, average basket value, product diversity, category count, and retention rates) should be examined before assigning final marketing labels.</p>
+</section>
+</section>
+<section id="logistic-regression-and-retention-prediction" class="level2">
+<h2 class="anchored" data-anchor-id="logistic-regression-and-retention-prediction">5. Logistic Regression and Retention Prediction</h2>
+<p>Three logistic regression approaches were evaluated. The customer dataset was split into training and testing sets using an 80/20 split.</p>
+<section id="model-1-original-customer-variables" class="level3">
+<h3 class="anchored" data-anchor-id="model-1-original-customer-variables">Model 1: Original Customer Variables</h3>
+<p>The first logistic regression used:</p>
+<ul>
+<li><p>Recency</p></li>
+<li><p>Log frequency</p></li>
+<li><p>Log monetary value</p></li>
+<li><p>Average basket value</p></li>
+<li><p>Log product diversity</p></li>
+<li><p>Log category count</p></li>
+<li><p>Family size</p></li>
+<li><p>Age</p></li>
+<li><p>Income</p></li>
+<li><p>Home ownership</p></li>
+<li><p>Marital status</p></li>
+</ul>
+<p>The model produced an ROC-AUC of 0.545.</p>
+<p>This suggests a separation or numerical estimation problem. The coefficients and odd ratios from this model should not be interpreted as reliable estimates.</p>
+</section>
+<section id="model-2-pca-based-variables" class="level3">
+<h3 class="anchored" data-anchor-id="model-2-pca-based-variables">Model 2: PCA-Based Variables</h3>
+<p>The second logistic regression used the first three PCA components along with demographic variables:</p>
+<ul>
+<li><p>PCA1, PCA2, PCA3</p></li>
+<li><p>Age</p></li>
+<li><p>Income</p></li>
+<li><p>Home ownership</p></li>
+<li><p>Marital status</p></li>
+</ul>
+<p>The model achieved an ROC-AUC of approximately 0.927. This is the highest AUC among the three models evaluated.</p>
+<p>This suggest that the PCA-based feature representation provided stronger separation between retained and non-retained households on the test set.</p>
+<p>However this result should be treated as preliminary, meaning that it should be reevaluated with PCA fitted only on training data and then applied to testing data.</p>
+</section>
+<section id="model-3-original-variables-and-customer-clusters" class="level3">
+<h3 class="anchored" data-anchor-id="model-3-original-variables-and-customer-clusters">Model 3: Original Variables and Customer Clusters</h3>
+<p>The third logistic regression included the original customer variables and the assigned cluster.</p>
+<p>It achieved an ROC-AUC of approximately 0.78.</p>
+<p>There were some warnings. The AUC can be reported as the result produced by the current run, but the model should be corrected and refit before predictions are used for marketing decisions.</p>
+</section>
+</section>
+<section id="marketing-budget-allocation" class="level2">
+<h2 class="anchored" data-anchor-id="marketing-budget-allocation">6. Marketing Budget Allocation</h2>
+<p>The project proposed allocating $1 million marketing budget across the four customer clusters.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Cluster</th>
+<th>Allocation</th>
+<th>Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>$200,000</td>
+<td>20%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>$350,000</td>
+<td>35%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>$300,000</td>
+<td>30%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>$150,000</td>
+<td>15%</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td>$1,000,000</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table>
+<p>The proposed allocation gives the largest share to Cluster 2, followed by Cluster 3, Cluster 1, and Cluster 4.</p>
+<p>The intended next step is to connect these segments to a marketing strategy. For example, the cluster could be evaluated for different campaign goals, such as maintaining engagement among frequent purchasers or encouraging less-active households to return.</p>
+<p>However the current allocation is proposed distribution rather than an optimization result. The available output does not establish that these amounts maximize retention or marketing return on investment.</p>
+</section>
+<section id="limitations-and-improvements" class="level2">
+<h2 class="anchored" data-anchor-id="limitations-and-improvements">7. Limitations and Improvements</h2>
+<p>There are several things that should be considered before drawing a final conclusion.</p>
+<ol type="1">
+<li><p>Class Imbalance</p>
+<p>Only 5.8% of the households were classified as non-retained. Future modeling should examine class-sensitive metrics, such as precision, recall, specificity, PR-AUC, and balanced accuracy.</p></li>
+<li><p>Logistic Regression Separation</p>
+<p>The original-variable model generated extreme coefficients and fitted probabilities. The model should be simplified or regularized, and the cause of separation should be investigated.</p></li>
+<li><p>PCA Pre-Processing</p>
+<p>PCA was performed before splitting the data. To avoid information leakage from the test set, PCA should be fitted on training data only.</p></li>
+<li><p>Duplicate PCA Columns</p>
+<p>PCA scores were added to the dataset more than once, producing duplicate column names. The dataset should be cleaned so each PCA component appears only once.</p></li>
+<li><p>Cluster Selection</p>
+<p>The two-cluster solution had the highest silhouette score. The four-cluster solution should be retained only if its additional segments provide useful business distinctions.</p></li>
+<li><p>Marketing Allocation</p>
+<p>The proposed budget should be supported by customer-level campaign response estimates, expected campaign costs, and projected incremental returns.</p></li>
+</ol>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">8. Conclusion</h2>
+<p>The analysis demonstrates how customer transaction history can be used to construct behavioral features, identify customer segments, and develop retention prediction models.</p>
+<p>The PCA reduced the behavioral feature set while retaining approximately 90.49% of the variance. K-means identified four groups with different purchasing patterns, including a large group of the frequent purchasers and a smaller group with less recent activity.</p>
+<p>Among the three logistic regression approaches, the PCA-based model achieved the strongest observed test AUC of 0.927. However, pre-processing leakage and model stability still need to be addressed before treating this result as a validated performance estimate.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
