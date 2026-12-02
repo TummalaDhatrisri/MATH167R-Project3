@@ -35,30 +35,25 @@ The product dataset provides product information, including department, brand, p
 ## Project Structure
 
 Math167R-Project3/
-│
-├── data/
-│   └── processed/
-│
-├── figures/
-│   ├── screeplot_pca.png
-│   ├── variables_pca.png
-│   ├── elbow_method.png
-│   ├── silouette_plot.png
-│   └── customersegmentation.png
-|   └── calibration_plot.png
-│
-├── scripts/
-│   └── Project3Code.R
-│
-├── report/
-│   └── Project3Analysis.qmd
-|   └── Project3Summary.qmd
-|   └── Project3Analysis.html
-|   └── Project3Summary.html
-│
-├── README.md
-├── .gitignore
-└── Project3.Rproj
+- data/
+  - processed/
+- figures/
+  - screeplot_pca.png
+  - variables_pca.png
+  - elbow_method.png
+  - silouette_plot.png
+  - customersegmentation.png
+  - calibration_plot.png
+- cripts/
+  - Project3Code.R
+- report/
+  - Project3Analysis.qmd
+  - Project3Summary.qmd
+  - Project3Analysis.html
+  - Project3Summary.html
+- README.md
+- .gitignore
+- Project3.Rproj
 
 ## How to Run the Project
 
